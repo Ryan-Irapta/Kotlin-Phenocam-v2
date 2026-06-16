@@ -60,7 +60,6 @@
             android:background="@drawable/photo_preview_background"
             android:layout_marginBottom="8dp">
 
-
             <LinearLayout
                 android:id="@+id/layout_placeholder"
                 android:layout_width="match_parent"
@@ -102,7 +101,6 @@
                 android:visibility="gone"
                 android:contentDescription="@string/photo_preview_description"/>
 
-            <!-- Green overlay drawn on top of photo after measurement -->
             <ImageView
                 android:id="@+id/iv_overlay"
                 android:layout_width="match_parent"
@@ -138,62 +136,10 @@
             android:textColor="#FFFFFF"
             android:layout_marginBottom="16dp"/>
 
-        <!-- Step 3: Color Sampling -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/label_step3"
-            android:textSize="12sp"
-            android:textColor="#7A9E76"
-            android:textStyle="bold"
-            android:layout_marginBottom="4dp"/>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="16dp">
-
-            <Button
-                android:id="@+id/btn_sample_color"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:text="@string/btn_sample_color"
-                android:backgroundTint="#4A7C42"
-                android:textColor="#FFFFFF"
-                android:layout_marginEnd="8dp"/>
-
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="center">
-
-                <View
-                    android:id="@+id/color_swatch"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/color_swatch_background"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/swatch_label"
-                    android:textSize="9sp"
-                    android:textColor="#7A9E76"
-                    android:gravity="center"
-                    android:layout_marginTop="2dp"/>
-
-            </LinearLayout>
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/label_step4"
             android:textSize="12sp"
             android:textColor="#7A9E76"
             android:textStyle="bold"
@@ -210,7 +156,6 @@
             android:textStyle="bold"
             android:layout_marginBottom="8dp"/>
 
-        <!-- Result Card — hidden until measurement is done -->
         <LinearLayout
             android:id="@+id/layout_result"
             android:layout_width="match_parent"
@@ -250,7 +195,6 @@
 
         </LinearLayout>
 
-        <!-- Tally Section -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -272,7 +216,6 @@
             android:padding="12dp"
             android:layout_marginBottom="16dp"/>
 
-        <!-- Action Buttons Row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

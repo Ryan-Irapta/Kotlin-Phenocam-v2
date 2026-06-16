@@ -18,7 +18,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
-import androidx.core.graphics.toColorInt
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -54,8 +53,8 @@ class MainActivity : AppCompatActivity() {
     private var totalPlantAreaCm2 = 0.0
     private var leafCount = 0
     private var coinDetected = false
-
-    private val coinRealDiameterMm = 24.0
+    
+    private val coinRealDiameterMm = 30.0
     private var pixelsPerMm = 0.0
 
     private val storagePermissionCode = 100
@@ -66,22 +65,17 @@ class MainActivity : AppCompatActivity() {
         private const val CSV_FILE_NAME = "PhenoCam_Data.csv"
         private val CROP_LIST = arrayOf(
             "Select Crop Type",
+            "Mung Bean",
             "Tomato",
-            "Crop 2",
-            "Crop 3",
-            "Crop 4"
+            "Vinca",
+
         )
 
-        // Multi-color HSV ranges to detect:
-        // Green — healthy leaf
-        // Yellow-green — mildly stressed leaf
-        // Yellow — yellowing leaf
-        // Brown — browning/withering leaf
         private val HSV_RANGES = listOf(
-            Pair(Scalar(25.0, 30.0, 30.0), Scalar(95.0, 255.0, 255.0)),  // Green + Yellow-green
-            Pair(Scalar(10.0, 30.0, 30.0), Scalar(25.0, 255.0, 200.0)),  // Yellow
-            Pair(Scalar(0.0, 20.0, 20.0), Scalar(20.0, 180.0, 160.0)),   // Brown
-            Pair(Scalar(160.0, 20.0, 20.0), Scalar(180.0, 180.0, 160.0)) // Dark brown (wraps hue)
+            Pair(Scalar(25.0, 40.0, 40.0), Scalar(95.0, 255.0, 255.0)),  // Green + Yellow-green
+            Pair(Scalar(10.0, 40.0, 40.0), Scalar(25.0, 255.0, 220.0)),  // Yellow
+            Pair(Scalar(0.0,  30.0, 30.0), Scalar(10.0, 200.0, 180.0)),  // Brown
+            Pair(Scalar(160.0,30.0, 30.0), Scalar(180.0,200.0, 180.0))   // Dark brown (hue wraps)
         )
     }
 
@@ -240,8 +234,8 @@ class MainActivity : AppCompatActivity() {
                 val srcMat = Mat()
                 Utils.bitmapToMat(bitmap, srcMat)
 
-                Log.d(TAG, "Bitmap: ${bitmap.width}x${bitmap.height} config=${bitmap.config}")
-                Log.d(TAG, "srcMat: ${srcMat.rows()}x${srcMat.cols()} channels=${srcMat.channels()}")
+                Log.d(TAG, "srcMat: ${srcMat.rows()}x${srcMat.cols()} " +
+                        "channels=${srcMat.channels()}")
 
                 val coinRadiusPx = detectCoin(srcMat)
                 Log.d(TAG, "Coin radius px: $coinRadiusPx")
@@ -260,16 +254,15 @@ class MainActivity : AppCompatActivity() {
                 coinDetected = true
                 Log.d(TAG, "pixelsPerMm: $pixelsPerMm")
 
-                // Convert BGRA to RGB then to HSV
                 val rgbMat = Mat()
                 Imgproc.cvtColor(srcMat, rgbMat, Imgproc.COLOR_BGRA2RGB)
 
                 val hsvMat = Mat()
                 Imgproc.cvtColor(rgbMat, hsvMat, Imgproc.COLOR_RGB2HSV)
 
-                // Build combined mask from all HSV ranges
-                // This covers green, yellow-green, yellow and brown
-                val combinedMask = Mat.zeros(hsvMat.rows(), hsvMat.cols(), CvType.CV_8UC1)
+                val combinedMask = Mat.zeros(
+                    hsvMat.rows(), hsvMat.cols(), CvType.CV_8UC1
+                )
                 val tempMask = Mat()
 
                 for ((lower, upper) in HSV_RANGES) {
@@ -278,24 +271,29 @@ class MainActivity : AppCompatActivity() {
                 }
                 tempMask.release()
 
-                // Morphological operations to clean up the mask
-                // Removes small noise pixels and fills small holes in leaf area
-                val kernel = Imgproc.getStructuringElement(
-                    Imgproc.MORPH_ELLIPSE, Size(5.0, 5.0)
+                Log.d(TAG, "Combined mask non-zero before morphology: " +
+                        "${Core.countNonZero(combinedMask)}")
+
+                val kernelClose = Imgproc.getStructuringElement(
+                    Imgproc.MORPH_ELLIPSE, Size(7.0, 7.0)
                 )
-                Imgproc.morphologyEx(combinedMask, combinedMask, Imgproc.MORPH_CLOSE, kernel)
-                Imgproc.morphologyEx(combinedMask, combinedMask, Imgproc.MORPH_OPEN, kernel)
-                kernel.release()
+                val kernelOpen = Imgproc.getStructuringElement(
+                    Imgproc.MORPH_ELLIPSE, Size(3.0, 3.0)
+                )
+                Imgproc.morphologyEx(
+                    combinedMask, combinedMask, Imgproc.MORPH_CLOSE, kernelClose
+                )
+                Imgproc.morphologyEx(
+                    combinedMask, combinedMask, Imgproc.MORPH_OPEN, kernelOpen
+                )
+                kernelClose.release()
+                kernelOpen.release()
 
-                val leafPixelCount = Core.countNonZero(combinedMask)
-                Log.d(TAG, "Leaf pixel count: $leafPixelCount")
-                Log.d(TAG, "Total pixels: ${combinedMask.rows() * combinedMask.cols()}")
+                Log.d(TAG, "Combined mask non-zero after morphology: " +
+                        "${Core.countNonZero(combinedMask)}")
 
-                // Find and draw contours
-                val contourMat = Mat.zeros(srcMat.rows(), srcMat.cols(), CvType.CV_8UC3)
                 val contours = mutableListOf<MatOfPoint>()
                 val hierarchy = Mat()
-
                 Imgproc.findContours(
                     combinedMask, contours, hierarchy,
                     Imgproc.RETR_EXTERNAL,
@@ -310,23 +308,37 @@ class MainActivity : AppCompatActivity() {
 
                 Log.d(TAG, "Significant contours: ${significantContours.size}")
 
+                val cleanMask = Mat.zeros(
+                    combinedMask.rows(), combinedMask.cols(), CvType.CV_8UC1
+                )
+                Imgproc.drawContours(
+                    cleanMask, significantContours, -1,
+                    Scalar(255.0), -1  // -1 thickness = filled contour
+                )
+
+                val leafPixelCount = Core.countNonZero(cleanMask)
+                Log.d(TAG, "Leaf pixel count (clean): $leafPixelCount")
+
+                val pixelAreaMm2 = 1.0 / (pixelsPerMm * pixelsPerMm)
+                val totalAreaMm2 = leafPixelCount.toDouble() * pixelAreaMm2
+                val totalAreaCm2 = totalAreaMm2 / 100.0
+
+                Log.d(TAG, "pixelAreaMm2: $pixelAreaMm2")
+                Log.d(TAG, "totalAreaCm2: $totalAreaCm2")
+
+                val contourMat = Mat.zeros(srcMat.size(), CvType.CV_8UC3)
                 Imgproc.drawContours(
                     contourMat, significantContours, -1,
                     Scalar(255.0, 255.0, 0.0), 3
                 )
 
-                // Calculate real-world area using coin scale
-                val totalAreaMm2 = leafPixelCount.toDouble() / (pixelsPerMm * pixelsPerMm)
-                val totalAreaCm2 = totalAreaMm2 / 100.0
-
-                Log.d(TAG, "totalAreaCm2: $totalAreaCm2")
-
-                val overlayBitmap = createOverlayBitmap(bitmap, combinedMask, contourMat)
+                val overlayBitmap = createOverlayBitmap(bitmap, cleanMask, contourMat)
 
                 srcMat.release()
                 rgbMat.release()
                 hsvMat.release()
                 combinedMask.release()
+                cleanMask.release()
                 contourMat.release()
                 hierarchy.release()
                 contours.forEach { it.release() }
@@ -355,6 +367,7 @@ class MainActivity : AppCompatActivity() {
                         Toast.LENGTH_LONG
                     ).show()
                 }
+
             } catch (e: Exception) {
                 e.printStackTrace()
                 Log.e(TAG, "Error in measureLeafArea: ${e.message}")

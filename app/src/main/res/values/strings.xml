@@ -9,20 +9,19 @@
     <string name="sampled_color_label">Sampled Color:</string>
     <string name="btn_sample_color">Sample Leaf Color</string>
     <string name="app_logo_description">PhenoCam app logo</string>
-    <string name="landing_subtitle">Measure leaf area with AR</string>
+    <string name="landing_subtitle">A portable leaf area measurement tool</string>
     <string name="btn_start_measuring">Start Measuring</string>
 
     <string name="app_subtitle">Leaf Area Measurement Tool</string>
 
     <string name="label_step1">STEP 1 — SELECT CROP TYPE</string>
     <string name="label_step2">STEP 2 — UPLOAD LEAF PHOTO</string>
-    <string name="label_step3">STEP 3 — SAMPLE LEAF COLOR</string>
-    <string name="label_step4">STEP 4 — MEASURE</string>
+    <string name="label_step3">STEP 3 — MEASURE</string>
     <string name="label_tally">RUNNING TOTAL</string>
 
     <string name="photo_placeholder_icon">🌿</string>
     <string name="photo_placeholder_text">Tap Upload to select a photo</string>
-    <string name="photo_placeholder_hint">Make sure the ₱2 coin is visible in the photo</string>
+    <string name="photo_placeholder_hint">Make sure the ₱20 coin is visible in the photo</string>
     <string name="photo_preview_description">Uploaded leaf photo preview</string>
     <string name="overlay_description">Green pixel overlay and contour detection</string>
 
@@ -71,10 +70,10 @@
     <string name="tally_format">Total: %1$s cm² (%2$d leaves)</string>
 
     <string name="landing_how_to_use">HOW TO USE</string>
-    <string name="landing_step1">1. Place leaf flat on a dark backing board</string>
-    <string name="landing_step2">2. Place a ₱2 coin beside the leaf</string>
+    <string name="landing_step1">1. Place leaf flat on a black smooth background</string>
+    <string name="landing_step2">2. Place a ₱20 coin beside the leaf</string>
     <string name="landing_step3">3. Take a photo and upload it to the app</string>
-    <string name="landing_step4">4. Sample the leaf color then tap Measure</string>
+    <string name="landing_step4">4. Choose which crop is being measured then press "Measure Leaf Area"</string>
     <string name="landing_step5">5. Save your results to CSV</string>
     <string name="app_version">PhenoCam v1.0</string>
 </resources>
